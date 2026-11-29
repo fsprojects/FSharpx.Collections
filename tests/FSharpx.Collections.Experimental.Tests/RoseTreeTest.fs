@@ -69,7 +69,7 @@ module RoseTreeTest =
               }
 
               test "unfold" {
-                  let a = RoseTree.unfold (fun i -> i, LazyList.ofSeq { i + 1 .. 3 }) 0
+                  let a = RoseTree.unfold (fun i -> i, LazyList.ofSeq(seq { i + 1 .. 3 })) 0
 
                   let expected =
                       tree 0 [ tree 1 [ tree 2 [ tree 3 [] ]; tree 3 [] ]; tree 2 [ tree 3 [] ]; tree 3 [] ]

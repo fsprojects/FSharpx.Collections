@@ -69,7 +69,7 @@ module EagerRoseTreeTest =
               }
 
               test "unfold" {
-                  let a = EagerRoseTree.unfold (fun i -> i, List.ofSeq { i + 1 .. 3 }) 0
+                  let a = EagerRoseTree.unfold (fun i -> i, List.ofSeq(seq { i + 1 .. 3 })) 0
 
                   let expected =
                       tree 0 [ tree 1 [ tree 2 [ tree 3 [] ]; tree 3 [] ]; tree 2 [ tree 3 [] ]; tree 3 [] ]
