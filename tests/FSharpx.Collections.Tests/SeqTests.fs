@@ -26,17 +26,17 @@ module SeqTests =
             [
 
               test "index " {
-                  let a = { 'a' .. 'z' }
+                  let a = seq { 'a' .. 'z' }
                   Expect.equal "index" [ 0, 'a'; 1, 'b'; 2, 'c'; 3, 'd'; 4, 'e' ] (Seq.index a |> Seq.take 5 |> Seq.toList)
               }
 
               test "tryFindWithIndex_None" {
-                  let a = { 1..10 }
+                  let a = seq { 1..10 }
                   Expect.isNone "tryFindWithIndex" (Seq.tryFindWithIndex ((<) 10) a)
               }
 
               test "tryFindWithIndex_Some" {
-                  let a = { 'a' .. 'z' }
+                  let a = seq { 'a' .. 'z' }
                   Expect.equal "" (Some(4, 'e')) (Seq.tryFindWithIndex ((=) 'e') a)
               }
 
