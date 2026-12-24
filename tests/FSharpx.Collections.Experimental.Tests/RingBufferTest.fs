@@ -87,4 +87,40 @@ module RingBufferTest =
 
                   buffer.ToArray()
                   |> Expect.equal "" [| 1; 2; 3; 4; 5; 106; 107; 108; 109; 110 |]
+              }
+
+              test "cloning an advanced ring buffer preserves its contents and position" {
+                  let buffer = new RingBuffer<int>([| 1; 2; 3; 4; 5 |])
+                  buffer.Advance(2) |> ignore
+                  let clone = buffer.Clone()
+                  clone.ToArray() |> Expect.equal "" [| 3; 4; 5; 0; 0 |]
+                  clone.Position |> Expect.equal "" 2
+              }
+
+              test "changing a clone does not change the original" {
+                  let buffer = new RingBuffer<int>([| 1; 2; 3 |])
+                  let clone = buffer.Clone()
+                  clone.Insert(0, [ 9 ])
+                  buffer.ToArray() |> Expect.equal "" [| 1; 2; 3 |]
+              }
+
+              test "insert at an offset is relative to the position and wraps" {
+                  let buffer = new RingBuffer<int>([| 1; 2; 3; 4; 5 |])
+                  buffer.Advance(3) |> ignore
+                  buffer.Insert(1, [ 7; 8; 9 ])
+                  buffer.ToArray() |> Expect.equal "" [| 4; 7; 8; 9; 0 |]
+              }
+
+              test "insert ignores an offset outside the buffer" {
+                  let buffer = new RingBuffer<int>([| 1; 2; 3 |])
+                  buffer.Insert(-1, [ 9 ])
+                  buffer.Insert(3, [ 9 ])
+                  buffer.ToArray() |> Expect.equal "" [| 1; 2; 3 |]
+              }
+
+              test "a negative advance is rejected and leaves the buffer unchanged" {
+                  let buffer = new RingBuffer<int>([| 1; 2; 3 |])
+                  buffer.TryAdvance(-1) |> Expect.isNone ""
+                  Expect.throwsT<System.ArgumentException> "" (fun () -> buffer.Advance(-1) |> ignore)
+                  buffer.ToArray() |> Expect.equal "" [| 1; 2; 3 |]
               } ]

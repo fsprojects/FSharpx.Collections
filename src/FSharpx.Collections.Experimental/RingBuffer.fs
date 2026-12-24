@@ -64,7 +64,7 @@ type RingBuffer<'T>(position: int, values: seq<'T>) =
         x.Position <- 0
 
     member x.Clone() =
-        RingBuffer<'T>(x.Position, x.ToArray())
+        RingBuffer<'T>(x.Position, x.Buffer)
 
 [<RequireQualifiedAccess>]
 module RingBuffer =
