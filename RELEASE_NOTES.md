@@ -1,3 +1,13 @@
+#### 3.2.0 - 2026-12-24
+* New module functions for `PersistentVector`, `PersistentHashMap`, `Queue`, `Deque`, `DList`, `Heap`, `LazyList` and `NonEmptyList`
+* Add `LazyList.consLazy` and the `@@` operator
+* Fix `PersistentHashMap.containsKey` for `null`/`None`/unit values
+* Fix `CircularBuffer.Enqueue(array)` head tracking and `CircularBuffer` enumeration; validate `Enqueue` offset/count
+* Fix `RandomAccessList.zip` for empty lists
+* Fix `ByteString.empty`
+* Faster `Heap.ofSeq` and `PersistentHashMap.containsKey`
+* Remove `Seq.tryHead`, which is provided by FSharp.Core
+
 #### 3.1.0 - 2022-11-13
 * Gitpod support by @cartermp in https://github.com/fsprojects/FSharpx.Collections/pull/172
 * Fix a typo in a comment by @viebel in https://github.com/fsprojects/FSharpx.Collections/pull/190
