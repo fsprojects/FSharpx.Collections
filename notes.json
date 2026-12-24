@@ -4,9 +4,55 @@
     "labelling_after": null,
     "investigation_after": null
   },
-  "issues": [],
-  "fixes": [],
-  "checks": [],
+  "issues": [
+    {
+      "number": 122,
+      "state": "commented",
+      "updated_at": "2026-12-24",
+      "note": "RingBuffer findings posted; await maintainer"
+    },
+    {
+      "number": 118,
+      "state": "deferred",
+      "updated_at": "2026-12-24",
+      "note": "Size-bounded tests offered 2026-03; needs working dotnet"
+    }
+  ],
+  "fixes": [
+    {
+      "issue": 122,
+      "pr": null,
+      "branch": "repo-assist/fix-ringbuffer-clone-122",
+      "status": "open",
+      "updated_at": "2026-12-24",
+      "note": "Draft PR: Clone fix; build/tests unverified"
+    }
+  ],
+  "checks": [
+    {
+      "area": "release",
+      "checked_at": "2026-12-24",
+      "result": "Draft PR for 3.2.0 notes opened",
+      "follow_up": "Maintainer to decide version"
+    },
+    {
+      "area": "build",
+      "checked_at": "2026-12-24",
+      "result": "dotnet fails in sandbox (NuGet-Migrations mutex)",
+      "follow_up": "Retry next run"
+    }
+  ],
   "completed_actions": [],
-  "priorities": []
+  "priorities": [
+    {
+      "task": 6,
+      "item": "RingBuffer PR",
+      "note": "Check CI"
+    },
+    {
+      "task": 9,
+      "item": "#118",
+      "note": "Bound test sizes once dotnet works"
+    }
+  ]
 }
