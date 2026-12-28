@@ -11,5 +11,9 @@
   "private": true,
   "devDependencies": {
     "mocha": "^12.0.0"
+  },
+  "resolutions": {
+    "glob": "^14.0.6",
+    "minimatch": "^11.0.8"
   }
 }
