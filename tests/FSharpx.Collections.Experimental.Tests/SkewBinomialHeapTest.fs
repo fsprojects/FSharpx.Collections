@@ -3,6 +3,7 @@
 open System
 
 open FsCheck
+open FsCheck.FSharp
 open Expecto
 open Expecto.Flip
 
@@ -34,7 +35,7 @@ module SkewBinomialHeapTest =
         static member Generate() =
             gen {
                 let! t =
-                    Arb.generate<'T>
+                    Gen.generate<'T>
                     |> Gen.filter(fun x ->
                         match x :> obj with
                         | :? System.IComparable -> true
@@ -58,7 +59,7 @@ module SkewBinomialHeapTest =
         static member private EmptyOnly<'T when 'T: comparison>(d) : Gen<HeapData<'T, 'T>> =
             gen {
                 let! desc = genDesc d
-                let! s = Gen.listOf(Arb.generate<'T>)
+                let! s = Gen.listOf(Gen.generate<'T>)
 
                 return
                     { Heap =
@@ -72,7 +73,7 @@ module SkewBinomialHeapTest =
             gen {
                 let! desc = genDesc d
                 let! t = Gen.elements [ true; false ]
-                let! s = Gen.nonEmptyListOf(Arb.generate<'T>)
+                let! s = Gen.nonEmptyListOf(Gen.generate<'T>)
 
                 let! ndel =
                     if t then
@@ -200,7 +201,7 @@ module SkewBinomialHeapTest =
         gen {
             let! desc = genDesc d
             let! n = Gen.choose(0, 12)
-            let! s = Gen.listOfLength n Arb.generate<int>
+            let! s = Gen.listOfLength n Gen.generate<int>
 
             return
                 { Heap =
@@ -215,7 +216,7 @@ module SkewBinomialHeapTest =
             let! desc = genDesc d
             let! t = Gen.elements [ true; false ]
             let! n = Gen.length1thru12
-            let! s = Gen.listOfLength n Arb.generate<int>
+            let! s = Gen.listOfLength n Gen.generate<int>
 
             let! ndel =
                 if t then
@@ -244,7 +245,7 @@ module SkewBinomialHeapTest =
 
     let differentOrdered() =
         gen {
-            let! b = Arb.generate<bool>
+            let! b = Gen.generate<bool>
             let! h1 = nonEmptyOnly(Some b)
             let! h2 = nonEmptyOnly(not b |> Some)
             return h1, h2

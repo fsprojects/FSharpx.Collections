@@ -3,11 +3,7 @@ module FSharpx.Collections.Experimental.Tests.Properties
 open Expecto
 open FSharpx.Collections
 open FsCheck
-
-let configReplay =
-    { FsCheckConfig.defaultConfig with
-        maxTest = 10000
-        replay = Some <| (1940624926, 296296394) }
+open FsCheck.FSharp
 
 let config10k =
     { FsCheckConfig.defaultConfig with
@@ -39,9 +35,11 @@ let classifyCollect xs (count: int) (y: bool) =
     |> Prop.classify (xs.GetType().FullName.Contains("System.Object")) "object"
 
 module Gen =
+    let generate<'a> = ArbMap.generate<'a> ArbMap.defaults
+
     let rec infiniteSeq() =
         gen {
-            let! x = Arb.generate
+            let! x = generate
             let! xs = infiniteSeq()
             return Seq.append (Seq.singleton x) xs
         }
@@ -50,12 +48,12 @@ module Gen =
         Gen.map LazyList.ofSeq (infiniteSeq())
 
     let finiteLazyList() =
-        Gen.map LazyList.ofList Arb.generate
+        Gen.map LazyList.ofList generate
 
     let ArbitrarySeqGen() =
         gen {
             let! len = Gen.choose(0, 10)
-            let! l = Gen.listOfLength len Arb.generate
+            let! l = Gen.listOfLength len generate
 
             return
                 seq {
@@ -76,16 +74,16 @@ important that every structure size up to a certain value (let us say "8" for ar
 100 (pseudo-random) lists. The larger the size range you allow for generation, the higher the chance these crucial small sizes will be skipped.
 *)
     let listBool n =
-        Gen.listOfLength n Arb.generate<bool>
+        Gen.listOfLength n generate<bool>
 
     let listInt n =
-        Gen.listOfLength n Arb.generate<int>
+        Gen.listOfLength n generate<int>
 
     let listObj n =
-        Gen.listOfLength n Arb.generate<obj>
+        Gen.listOfLength n generate<obj>
 
     let listString n =
-        Gen.listOfLength n Arb.generate<string>
+        Gen.listOfLength n generate<string>
 
     let length1thru n =
         Gen.choose(1, n)

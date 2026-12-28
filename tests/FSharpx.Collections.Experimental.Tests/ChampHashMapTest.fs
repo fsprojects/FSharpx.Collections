@@ -200,7 +200,7 @@ module ChampHashMapTests =
               }
 
               test "OfSeq gives the correct map" {
-                  let map = ChampHashMap.ofSeq (fun i -> i.ToString()) (fun i -> i) { 1..1000 }
+                  let map = ChampHashMap.ofSeq (fun i -> i.ToString()) (fun i -> i) (seq { 1..1000 })
 
                   let valExists i =
                       let returnedVal = map.TryGetValue(i.ToString())

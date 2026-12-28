@@ -1,41 +1,44 @@
-framework: netstandard2.0, net8.0
-source https://api.nuget.org/v3/index.json
-
-nuget FSharp.Core >= 4.3.4 lowest_matching:true
-nuget Expecto
-nuget Expecto.FsCheck
-nuget FsCheck
-nuget Microsoft.NET.Test.Sdk
-nuget YoloDev.Expecto.TestSdk
-
-group Test.Fable
 framework: netstandard2.0
 source https://api.nuget.org/v3/index.json
 
-nuget Fable.Core
-nuget Fable.Mocha
-nuget FSharp.Core
+nuget FSharp.Core == 4.3.4
+
+group Test
+    framework: net10.0
+    source https://api.nuget.org/v3/index.json
+    nuget Expecto
+    nuget Expecto.FsCheck
+    nuget FsCheck
+    nuget Microsoft.NET.Test.Sdk
+    nuget YoloDev.Expecto.TestSdk
+
+group Test.Fable
+    framework: netstandard2.0
+    source https://api.nuget.org/v3/index.json
+
+    nuget Fable.Core
+    nuget Fable.Mocha
+    nuget FSharp.Core
 
 group Build
-framework net8.0
-source https://api.nuget.org/v3/index.json
+    framework net10.0
+    source https://api.nuget.org/v3/index.json
 
-nuget FSharp.Core
-nuget Fake.Core.Target
-nuget Fake.Core.ReleaseNotes
-nuget Fake.IO.FileSystem
-nuget Fake.Tools.Git
-nuget Fake.Runtime
-nuget Fake.DotNet.Paket
-nuget Fake.DotNet.AssemblyInfoFile
-nuget Fake.DotNet.Cli
-nuget Fake.DotNet.MSBuild
-nuget Fake.DotNet.Testing.Expecto
-nuget Fake.DotNet.FSFormatting
-nuget Fake.JavaScript.Yarn
+    nuget FSharp.Core
+    nuget Fake.Core.Target
+    nuget Fake.Core.ReleaseNotes
+    nuget Fake.IO.FileSystem
+    nuget Fake.Tools.Git
+    nuget Fake.Runtime
+    nuget Fake.DotNet.Paket
+    nuget Fake.DotNet.AssemblyInfoFile
+    nuget Fake.DotNet.Cli
+    nuget Fake.DotNet.MSBuild
+    nuget Fake.DotNet.Testing.Expecto
+    nuget Fake.DotNet.FSFormatting
+    nuget Fake.JavaScript.Yarn
 
-//Pinned for net8 (see https://github.com/fsprojects/FAKE/issues/2722)
-nuget Microsoft.Build ~> 17.11.48
-nuget Microsoft.Build.Framework ~> 17.11.48
-nuget Microsoft.Build.Tasks.Core ~> 17.11.48
-nuget Microsoft.Build.Utilities.Core ~> 17.11.48
+    // FAKE 6.2 fails to load Microsoft.Build.Framework when reading binary logs with MSBuild 18.13.1.
+    // See https://github.com/fsprojects/FAKE/issues/2722
+    nuget Microsoft.Build.Framework ~> 17.11.48
+    nuget Microsoft.Build.Utilities.Core ~> 17.11.48

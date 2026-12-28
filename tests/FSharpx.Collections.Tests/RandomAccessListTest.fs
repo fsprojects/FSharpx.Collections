@@ -3,6 +3,7 @@
 open FSharpx.Collections
 open Properties
 open FsCheck
+open FsCheck.FSharp
 open Expecto
 open Expecto.Flip
 open System

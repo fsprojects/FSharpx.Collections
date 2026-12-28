@@ -3,6 +3,7 @@
 open FSharpx.Collections.Experimental
 open Properties
 open FsCheck
+open FsCheck.FSharp
 open Expecto
 open Expecto.Flip
 open System.Linq
@@ -10,7 +11,7 @@ open System.Linq
 module IntMapTest =
     type IntMapGen =
         static member IntMap() =
-            Arb.generate |> Gen.listOf |> Gen.map IntMap.ofSeq |> Arb.fromGen
+            Gen.generate |> Gen.listOf |> Gen.map IntMap.ofSeq |> Arb.fromGen
 
 
     let testPropertyWithConfig config =

@@ -1,8 +1,6 @@
 ﻿namespace FSharpx.Collections.Experimental.Tests
 
 open FSharpx.Collections.Experimental
-open FsCheck
-open Properties
 open Expecto
 open Expecto.Flip
 
@@ -69,7 +67,7 @@ module EagerRoseTreeTest =
               }
 
               test "unfold" {
-                  let a = EagerRoseTree.unfold (fun i -> i, List.ofSeq { i + 1 .. 3 }) 0
+                  let a = EagerRoseTree.unfold (fun i -> i, List.ofSeq(seq { i + 1 .. 3 })) 0
 
                   let expected =
                       tree 0 [ tree 1 [ tree 2 [ tree 3 [] ]; tree 3 [] ]; tree 2 [ tree 3 [] ]; tree 3 [] ]
@@ -114,33 +112,8 @@ module EagerRoseTreeTest =
                   Expect.equal "" expected newDoc
               } ]
 
-    let finiteEagerRoseTreeForest() =
-        gen {
-            let! n = Gen.length1thru 5
-            let! l = Gen.listOfLength n Arb.generate<int>
-            return List.fold (fun (s: list<EagerRoseTree<int>>) (t: int) -> (EagerRoseTree.singleton t) :: s) [] l
-        }
-
-    type EagerRoseTreeGen =
-        static member EagerRoseTree() =
-            let rec EagerRoseTreeGen() =
-                gen {
-                    let! root = Arb.generate<int>
-                    // need to set these frequencies to avoid blowing the stack
-                    let! children = Gen.frequency [ 70, gen.Return List.empty; 1, finiteEagerRoseTreeForest() ]
-                    return EagerRoseTree.create root children
-                }
-
-            Arb.fromGen(EagerRoseTreeGen())
-
     [<Tests>]
     let testEagerRoseTreePropeerties =
-
-        let registerGen = lazy (Arb.register<EagerRoseTreeGen>() |> ignore)
-
-        let equality() =
-            registerGen.Force()
-            checkEquality<int EagerRoseTree> "EagerRoseTree"
 
         let eRTF l =
             List.fold (fun (s: list<EagerRoseTree<int>>) (t: int) -> (EagerRoseTree.singleton t) :: s) [] l

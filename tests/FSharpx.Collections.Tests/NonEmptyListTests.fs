@@ -1,6 +1,7 @@
 ﻿namespace FSharpx.Collections.Tests
 
 open FsCheck
+open FsCheck.FSharp
 open Expecto
 open Expecto.Flip
 
@@ -11,17 +12,15 @@ module NonEmptyListTests =
 
     type NonEmptyListGen =
         static member NonEmptyList() =
-            (Gen.apply (Gen.apply (gen.Return NonEmptyList.create) Arb.generate) (Arb.generate |> Gen.filter(fun l -> l.Length < 10)))
+            (Gen.apply (Gen.apply (gen.Return NonEmptyList.create) Gen.generate) (Gen.generate |> Gen.filter(fun l -> l.Length < 10)))
             |> Arb.fromGen
-
-    let registerGen = lazy (Arb.register<NonEmptyListGen>() |> ignore)
 
     let EqualLengthNELGen() =
         gen {
             let! a = NonEmptyListGen.NonEmptyList().Generator
 
             let! b =
-                Gen.listOfLength a.Length Arb.generate
+                Gen.listOfLength a.Length Gen.generate
                 |> Gen.map(fun l -> NonEmptyList.create (List.head l) (List.tail l))
 
             return a, b
@@ -32,14 +31,14 @@ module NonEmptyListTests =
         gen {
             let f = fun x -> x
             let g = fun x -> x
-            let! ne = (Gen.apply (Gen.apply (gen.Return NonEmptyList.create) Arb.generate) (Arb.generate |> Gen.filter(fun l -> l.Length < 10)))
+            let! ne = (Gen.apply (Gen.apply (gen.Return NonEmptyList.create) Gen.generate) (Gen.generate |> Gen.filter(fun l -> l.Length < 10)))
             return (f, g, ne)
         }
         |> Arb.fromGen
 
     let nonEmptyListGen() =
         gen {
-            let! ne = (Gen.apply (Gen.apply (gen.Return NonEmptyList.create) Arb.generate) (Arb.generate |> Gen.filter(fun l -> l.Length < 10)))
+            let! ne = (Gen.apply (Gen.apply (gen.Return NonEmptyList.create) Gen.generate) (Gen.generate |> Gen.filter(fun l -> l.Length < 10)))
             return ne
         }
 
@@ -51,22 +50,23 @@ module NonEmptyListTests =
         }
         |> Arb.fromGen
 
-    let neOfLength stdGen1 stdGen2 n =
+    let neOfLength seed n =
         match n with
         | n when n > 1 ->
             let tail =
-                Gen.eval (n - 1) (Random.StdGen(stdGen1, stdGen2))
+                Gen.sampleWithSeed (Rnd(seed)) (n - 1) 1
                 <| (Gen.ArbitrarySeqGen() |> Gen.filter(fun xs -> Seq.length xs > 0))
+                |> Array.head
                 |> Seq.toList
 
             NonEmptyList.create tail.Head tail
         | _ ->
-            let head = Gen.eval (n - 1) (Random.StdGen(stdGen1, stdGen2)) Arb.generate
+            let head = Gen.sampleWithSeed (Rnd(seed)) (n - 1) 1 Gen.generate |> Array.head
             NonEmptyList.create head List.empty
 
     let neListOfInt() =
         gen {
-            let! n = Arb.generate<int> |> Gen.filter(fun n -> n > 0 && n < 1000)
+            let! n = Gen.generate<int> |> Gen.filter(fun n -> n > 0 && n < 1000)
             let! l = Gen.listInt n
             return NonEmptyList.create l.Head l.Tail
         }
@@ -74,10 +74,9 @@ module NonEmptyListTests =
 
     let leftIdentity() =
         gen {
-            let! stdGen1 = Arb.generate<int>
-            let! stdGen2 = Arb.generate<int>
-            let! n = Arb.generate<int> |> Gen.filter(fun n -> n > 0 && n < 100)
-            return (neOfLength stdGen1 stdGen2), n
+            let! seed = Gen.generate<uint64>
+            let! n = Gen.generate<int> |> Gen.filter(fun n -> n > 0 && n < 100)
+            return (neOfLength seed), n
         }
         |> Arb.fromGen
 
@@ -94,9 +93,9 @@ module NonEmptyListTests =
 
     let associativity() =
         gen {
-            let! n1 = Arb.generate<int> |> Gen.filter(fun n -> n > 0 && n < 10)
-            let! n2 = Arb.generate<int> |> Gen.filter(fun n -> n > 0 && n < 10)
-            let! o = Arb.generate<obj>
+            let! n1 = Gen.generate<int> |> Gen.filter(fun n -> n > 0 && n < 10)
+            let! n2 = Gen.generate<int> |> Gen.filter(fun n -> n > 0 && n < 10)
+            let! o = Gen.generate<obj>
 
             let! xs = Gen.listObj n2 |> Gen.filter(fun x -> x.Length > 0 && x.Length < 100)
             return (neListOfObj n1), (neListOfObj n2), (NonEmptyList.create xs.Head xs.Tail)
