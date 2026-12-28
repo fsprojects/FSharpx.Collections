@@ -1,6 +1,7 @@
 namespace FSharpx.Collections.Experimental.Tests
 
 open FsCheck
+open FsCheck.FSharp
 open FSharpx.Collections
 open FSharpx.Collections.Experimental
 open Expecto
@@ -118,7 +119,7 @@ module RoseTreeTest =
         let roseTree() =
             let rec impl s =
                 gen {
-                    let! root = Arb.generate
+                    let! root = Gen.generate
                     // need to set these frequencies to avoid blowing the stack
                     let! children =
                         match s with
@@ -146,8 +147,8 @@ module RoseTreeTest =
 
         let associativity() =
             gen {
-                let! n1 = Arb.generate<int> |> Gen.filter(fun n -> n > 0 && n < 10)
-                let! n2 = Arb.generate<int> |> Gen.filter(fun n -> n > 0 && n < 10)
+                let! n1 = Gen.generate<int> |> Gen.filter(fun n -> n > 0 && n < 10)
+                let! n2 = Gen.generate<int> |> Gen.filter(fun n -> n > 0 && n < 10)
 
 
                 let! xs = Gen.listObj n2 |> Gen.filter(fun x -> x.Length > 0 && x.Length < 100)
@@ -159,32 +160,32 @@ module RoseTreeTest =
             gen {
                 let f = id
                 let g = id
-                let! n = Arb.generate<int> |> Gen.filter(fun n -> n > 0 && n < 10)
+                let! n = Gen.generate<int> |> Gen.filter(fun n -> n > 0 && n < 10)
 
                 let! xs = Gen.listObj n |> Gen.filter(fun x -> x.Length > 0 && x.Length < 100)
                 return f, g, (RoseTree.create xs.Head (LazyList.ofList(xs.Tail |> List.map RoseTree.singleton)))
             }
             |> Arb.fromGen
 
-        let roseTreeOfLength stdGen1 stdGen2 n =
+        let roseTreeOfLength seed n =
             match n with
             | n when n > 1 ->
                 let tail =
-                    Gen.eval (n - 1) (Random.StdGen(stdGen1, stdGen2))
+                    Gen.sampleWithSeed (Rnd(seed)) (n - 1) 1
                     <| (Gen.ArbitrarySeqGen() |> Gen.filter(fun xs -> Seq.length xs > 0))
+                    |> Array.head
                     |> Seq.toList
 
                 RoseTree.create tail.Head (tail |> List.map RoseTree.singleton |> LazyList.ofList)
             | _ ->
-                let head = Gen.eval (n - 1) (Random.StdGen(stdGen1, stdGen2)) Arb.generate
+                let head = Gen.sampleWithSeed (Rnd(seed)) (n - 1) 1 Gen.generate |> Array.head
                 RoseTree.create head LazyList.empty
 
         let leftIdentity() =
             gen {
-                let! stdGen1 = Arb.generate<int>
-                let! stdGen2 = Arb.generate<int>
-                let! n = Arb.generate<int> |> Gen.filter(fun n -> n > 0 && n < 100)
-                return (roseTreeOfLength stdGen1 stdGen2), n
+                let! seed = Gen.generate<uint64>
+                let! n = Gen.generate<int> |> Gen.filter(fun n -> n > 0 && n < 100)
+                return (roseTreeOfLength seed), n
             }
             |> Arb.fromGen
 

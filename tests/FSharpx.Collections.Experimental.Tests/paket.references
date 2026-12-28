@@ -1,3 +1,4 @@
+group Test
 FsCheck
 Expecto
 Expecto.FsCheck

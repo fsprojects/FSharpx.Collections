@@ -6,6 +6,7 @@ open Properties
 open Expecto
 open Expecto.Flip
 open FsCheck
+open FsCheck.FSharp
 
 module DListTests =
 

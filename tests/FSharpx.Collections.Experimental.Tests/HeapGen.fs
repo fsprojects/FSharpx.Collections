@@ -4,6 +4,7 @@ open FSharpx.Collections
 open FSharpx.Collections.Experimental
 open FSharpx.Collections.Experimental.Tests.Properties
 open FsCheck
+open FsCheck.FSharp
 
 module HeapGen =
 
