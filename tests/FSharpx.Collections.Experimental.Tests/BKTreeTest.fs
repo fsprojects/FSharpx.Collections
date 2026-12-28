@@ -3,6 +3,7 @@
 open FSharpx.Collections.Experimental
 open Properties
 open FsCheck
+open FsCheck.FSharp
 open Expecto
 
 module BKTreeTest =

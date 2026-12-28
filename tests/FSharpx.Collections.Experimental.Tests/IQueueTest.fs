@@ -4,6 +4,7 @@ open FSharpx.Collections
 open FSharpx.Collections.Experimental
 open Properties
 open FsCheck
+open FsCheck.FSharp
 open Expecto
 open Expecto.Flip
 
