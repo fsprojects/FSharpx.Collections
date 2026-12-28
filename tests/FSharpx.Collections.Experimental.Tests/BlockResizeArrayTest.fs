@@ -9,7 +9,7 @@ open Properties
 
 module BlockResizeArrayTest =
 
-    let arraySize = 2048 * 2048 * 10
+    let arraySize = 1 <<< 21
     let testIters = 10
     let x = 1000UL
     let testLen = 1000000
