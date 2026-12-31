@@ -20,6 +20,18 @@ type CollidingKey<'T when 'T: equality>(value: 'T) =
         member this.Equals(other) =
             this.item.Equals(other.item)
 
+[<Struct>]
+[<CustomEquality>]
+[<NoComparison>]
+type FixedHashKey(id: int, hash: int) =
+    member this.Id = id
+    override this.GetHashCode() = hash
+
+    override this.Equals(obj: obj) =
+        match obj with
+        | :? FixedHashKey as key -> key.Id = id
+        | _ -> false
+
 module ChampHashMapTests =
     [<Tests>]
     let testQueue =
@@ -210,4 +222,73 @@ module ChampHashMapTests =
                       | None -> false
 
                   Expect.all (seq { 1..1000 }) valExists "Inserted objects were not retrieved from hashmap"
-              } ]
+              }
+
+              test "Adding an existing key replaces its value" {
+                  let map = ChampHashMap<int, int>().Add 1 1
+                  let updated = map.Add 1 2
+
+                  Expect.equal (updated.TryGetValue 1) (Some 2) "Value should be replaced"
+                  Expect.equal updated.Count 1 "Count should be unchanged"
+                  Expect.equal (map.TryGetValue 1) (Some 1) "Original map should be unchanged"
+              }
+
+              test "ofSeq with duplicate keys keeps the last value" {
+                  let map = ChampHashMap.ofSeq fst snd [ 1, "a"; 2, "b"; 1, "c" ]
+
+                  Expect.equal (map.TryGetValue 1) (Some "c") "Last value should win"
+                  Expect.equal (map.TryGetValue 2) (Some "b") "Other key should be kept"
+              }
+
+              test "Removing one of two colliding keys keeps the other" {
+                  let first = FixedHashKey(1, 7)
+                  let second = FixedHashKey(2, 7)
+                  let map = ChampHashMap<FixedHashKey, int>().Add first 1
+                  let removed = (map.Add second 2).Remove first
+
+                  Expect.equal (removed.TryGetValue first) None "Removed key should be absent"
+                  Expect.equal (removed.TryGetValue second) (Some 2) "Other key should be present"
+                  Expect.equal removed.Count 1 "One entry should remain"
+              }
+
+              test "Removing a key from a deep subtree keeps its sibling" {
+                  // The hashes share their first 5-bit partition and differ in the second.
+                  for firstHash, secondHash in [ 1, 33; 0x2001, 0x4001; 1, 0x40000001 ] do
+                      let first = FixedHashKey(1, firstHash)
+                      let second = FixedHashKey(2, secondHash)
+                      let map = ChampHashMap<FixedHashKey, int>().Add first 1
+                      let removed = (map.Add second 2).Remove first
+
+                      Expect.equal (removed.TryGetValue first) None "Removed key should be absent"
+                      Expect.equal (removed.TryGetValue second) (Some 2) "Sibling should still be found"
+                      Expect.equal removed (ChampHashMap<FixedHashKey, int>().Add second 2) "Trie should be canonical"
+              }
+
+              test "Removing every key gives a map equal to an empty one" {
+                  let map = ChampHashMap<int, int>().Add 1 1
+
+                  Expect.equal (map.Remove 1) (ChampHashMap<int, int>()) "Should equal an empty map"
+              }
+
+              testProperty "behaves like Map under random adds and removes"
+              <| fun (operations: (bool * int * int) list) ->
+                  // Spread keys so that they share partitions at several trie depths.
+                  let toKey k =
+                      let k = abs(k % 64)
+                      FixedHashKey(k, (k % 4) ||| ((k / 4 % 4) <<< 10))
+
+                  let mutable map = ChampHashMap<FixedHashKey, int>()
+                  let mutable model = Map.empty
+
+                  for isAdd, k, v in operations do
+                      let key = toKey k
+
+                      if isAdd then
+                          map <- map.Add key v
+                          model <- Map.add key.Id v model
+                      elif Map.containsKey key.Id model then
+                          map <- map.Remove key
+                          model <- Map.remove key.Id model
+
+                  map.Count = model.Count
+                  && Seq.forall (fun k -> map.TryGetValue(toKey k) = Map.tryFind k model) [ 0..63 ] ]

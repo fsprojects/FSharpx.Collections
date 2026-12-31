@@ -171,7 +171,7 @@ module internal Node =
 
                 if ((Array.get items entryIndex).Key = change.Key) then
                     let newItems = set items entryIndex change inplace
-                    BitmapNode(nodeMap, entryMap, newItems, nodes)
+                    BitmapNode(entryMap, nodeMap, newItems, nodes)
                 else
                     let currentEntry = Array.get items entryIndex
                     let currentHash = BitVector32(int32(currentEntry.Key.GetHashCode()))
@@ -217,8 +217,9 @@ module internal Node =
             | 0 -> failwith "remove was called on CollisionNode but CollisionNode contained 0 elements"
             | 1 -> EmptyNode
             | 2 ->
-                let item = Array.find (fun i -> i.Key = key) items
-                update EmptyNode false item hash (BitVector32.CreateSection PartitionMaxValue)
+                match Array.partition (fun i -> i.Key = key) items with
+                | [| _ |], [| remaining |] -> update EmptyNode false remaining hash (BitVector32.CreateSection PartitionMaxValue)
+                | _ -> keyNotFound key
             | _ -> CollisionNode(Array.filter (fun i -> i.Key <> key) items, hash)
         | BitmapNode(entryMap, nodeMap, entries, nodes) ->
             let hashIndex = hash.Item section
@@ -231,7 +232,11 @@ module internal Node =
                     let mutable newMap = entryMap
                     newMap.Item mask <- false
                     let newItems = removeAt entries ind
-                    BitmapNode(newMap, nodeMap, newItems, nodes)
+
+                    if Array.isEmpty newItems && Array.isEmpty nodes then
+                        EmptyNode
+                    else
+                        BitmapNode(newMap, nodeMap, newItems, nodes)
                 else
                     keyNotFound key
             //If key lies in a subnode
@@ -245,9 +250,10 @@ module internal Node =
                 | EmptyNode -> failwith "Subnode must have at least one element"
                 | BitmapNode(subItemMap, subNodeMap, subItems, subNodes) ->
                     if (Array.length subItems = 1 && Array.length subNodes = 0) then
-                        // If the node only has one subnode, make that subnode the new node
+                        // If this node only held that subnode, keep just the remaining entry,
+                        // positioned using this level's hash partition
                         if (Array.length entries = 0 && Array.length nodes = 1) then
-                            BitmapNode(subItemMap, subNodeMap, subItems, subNodes)
+                            BitmapNode(BitVector32 mask, BitVector32 0, subItems, subNodes)
                         else
                             let indexToInsert = index entryMap mask
                             let mutable newNodeMap = nodeMap
