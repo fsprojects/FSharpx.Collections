@@ -20,16 +20,8 @@
   ],
   "fixes": [
     {
-      "issue": 122,
-      "pr": 277,
-      "branch": "repo-assist/fix-ringbuffer-clone-122",
-      "status": "open",
-      "updated_at": "2026-12-28",
-      "note": "Verified locally; CI green"
-    },
-    {
       "issue": 281,
-      "pr": null,
+      "pr": 283,
       "branch": "repo-assist/docs-issue-281-collection-tutorials",
       "status": "open",
       "updated_at": "2026-12-28",
@@ -37,11 +29,19 @@
     },
     {
       "issue": 118,
-      "pr": null,
+      "pr": 284,
       "branch": "repo-assist/test-issue-118-bound-perf-sizes",
       "status": "open",
       "updated_at": "2026-12-28",
       "note": "Bound benchmark sizes; all Experimental tests pass"
+    },
+    {
+      "issue": 49,
+      "pr": null,
+      "branch": "repo-assist/fix-champhashmap-update-remove",
+      "status": "open",
+      "updated_at": "2026-12-31",
+      "note": "ChampHashMap update/remove bug fix draft PR"
     }
   ],
   "checks": [
@@ -56,6 +56,12 @@
       "checked_at": "2026-12-28",
       "result": "dotnet works with XDG_RUNTIME_DIR in temp dir",
       "follow_up": "None needed"
+    },
+    {
+      "area": "qa",
+      "checked_at": "2026-12-31",
+      "result": "ChampHashMap regression tests added; 3 BlockResizeArray timing tests failed locally",
+      "follow_up": "See PR 284"
     }
   ],
   "completed_actions": [],
@@ -64,6 +70,11 @@
       "task": 9,
       "item": "#118",
       "note": "Enable property tests with bounded generators"
+    },
+    {
+      "task": 2,
+      "item": "#49",
+      "note": "ChampHashMap: missing-key Remove semantics, collision-node equality order"
     }
   ]
 }
